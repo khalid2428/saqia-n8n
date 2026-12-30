@@ -1,0 +1,1032 @@
+{
+  "name": "Saqia 01 - Ghafeer (Network Watchman)",
+  "nodes": [
+    {
+      "id": "aeab7dc4-3aeb-4c03-8f23-d463caa6a481",
+      "name": "Router Alert",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghafeer-alert",
+        "responseMode": "responseNode",
+        "options": {
+          "onlyRunIf": "={{ $json.headers['x-saqia-key'] === 'CHANGE_THIS_KEY' }}"
+        }
+      }
+    },
+    {
+      "id": "9490205f-f63a-4eb8-be26-fc51f99f0c2d",
+      "name": "Config - Edit Me",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"site\": \"Demo site, Juba\",\n  \"site_ar\": \"موقع تجريبي، جوبا\",\n  \"language\": \"ar\",\n  \"telegram_chat_id\": \"YOUR_TELEGRAM_CHAT_ID\",\n  \"settle_seconds\": 20,\n  \"max_hold_seconds\": 180,\n  \"window_minutes\": 30,\n  \"flap_changes\": 4,\n  \"devices\": [\n    { \"id\": \"ISP\", \"type\": \"internet\", \"parent\": null, \"name\": \"Internet line\", \"name_ar\": \"خط الإنترنت\", \"place\": \"Mast\", \"place_ar\": \"البرج\" },\n    { \"id\": \"RTR-01\", \"type\": \"router\", \"parent\": \"ISP\", \"name\": \"MikroTik core router\", \"name_ar\": \"راوتر المايكروتك الرئيسي\", \"place\": \"Server room\", \"place_ar\": \"غرفة السيرفر\" },\n    { \"id\": \"NVR-01\", \"type\": \"recorder\", \"parent\": \"RTR-01\", \"name\": \"Camera recorder\", \"name_ar\": \"جهاز تسجيل الكاميرات\", \"place\": \"Server room\", \"place_ar\": \"غرفة السيرفر\" },\n    { \"id\": \"SW-01\", \"type\": \"switch\", \"parent\": \"RTR-01\", \"name\": \"Office switch\", \"name_ar\": \"سويتش المكاتب\", \"place\": \"Office block\", \"place_ar\": \"مبنى المكاتب\" },\n    { \"id\": \"CAM-06\", \"type\": \"camera\", \"parent\": \"SW-01\", \"name\": \"Reception camera\", \"name_ar\": \"كاميرا الاستقبال\", \"place\": \"Reception\", \"place_ar\": \"الاستقبال\" },\n    { \"id\": \"SW-02\", \"type\": \"switch\", \"parent\": \"RTR-01\", \"name\": \"Yard PoE switch\", \"name_ar\": \"سويتش الحوش\", \"place\": \"Warehouse\", \"place_ar\": \"المخزن\" },\n    { \"id\": \"CAM-01\", \"type\": \"camera\", \"parent\": \"SW-02\", \"critical\": true, \"name\": \"Main gate camera\", \"name_ar\": \"كاميرا البوابة الرئيسية\", \"place\": \"Main gate\", \"place_ar\": \"البوابة الرئيسية\" },\n    { \"id\": \"CAM-02\", \"type\": \"camera\", \"parent\": \"SW-02\", \"name\": \"Warehouse door camera\", \"name_ar\": \"كاميرا باب المخزن\", \"place\": \"Warehouse door\", \"place_ar\": \"باب المخزن\" },\n    { \"id\": \"CAM-03\", \"type\": \"camera\", \"parent\": \"SW-02\", \"name\": \"Back fence camera\", \"name_ar\": \"كاميرا السور الخلفي\", \"place\": \"Back fence\", \"place_ar\": \"السور الخلفي\" },\n    { \"id\": \"CAM-04\", \"type\": \"camera\", \"parent\": \"SW-02\", \"name\": \"Generator camera\", \"name_ar\": \"كاميرا المولد\", \"place\": \"Generator\", \"place_ar\": \"المولد\" },\n    { \"id\": \"CAM-05\", \"type\": \"camera\", \"parent\": \"SW-02\", \"name\": \"Parking camera\", \"name_ar\": \"كاميرا الموقف\", \"place\": \"Parking\", \"place_ar\": \"موقف العربات\" },\n    { \"id\": \"LNK-01\", \"type\": \"wireless link\", \"parent\": \"RTR-01\", \"name\": \"Wireless link to the depot\", \"name_ar\": \"الوصلة اللاسلكية للمستودع\", \"place\": \"Roof\", \"place_ar\": \"السطح\" },\n    { \"id\": \"CAM-07\", \"type\": \"camera\", \"parent\": \"LNK-01\", \"name\": \"Depot gate camera\", \"name_ar\": \"كاميرا بوابة المستودع\", \"place\": \"Depot gate\", \"place_ar\": \"بوابة المستودع\" },\n    { \"id\": \"CAM-08\", \"type\": \"camera\", \"parent\": \"LNK-01\", \"name\": \"Depot store camera\", \"name_ar\": \"كاميرا داخل المستودع\", \"place\": \"Depot store\", \"place_ar\": \"داخل المستودع\" }\n  ]\n}",
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "d9873edb-8c87-4915-8a6b-f92b6aa50f87",
+      "name": "Status Page Visit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        480
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ghafeer-status",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true
+        }
+      }
+    },
+    {
+      "id": "42a63495-ae3c-4378-a74a-e76345c23b96",
+      "name": "Alarm or Page Visit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "alarm",
+              "leftValue": "={{ $('Router Alert').isExecuted }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "f9a9dafd-b054-434d-9ef8-98f309d86ea7",
+      "name": "Normalize Incoming",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Accepts one alarm { device, status } or a batch { events: [ ... ] }\nconst known = new Set($('Config - Edit Me').first().json.devices.map(d => d.id));\nconst body = $('Router Alert').first().json.body || {};\nconst list = Array.isArray(body.events) ? body.events : [body];\nconst DOWN = ['down', 'timeout', 'offline', 'unreachable'];\nconst UP = ['up', 'ok', 'online'];\n\nconst alarms = [];\nfor (const e of list) {\n  const device = String(e.device || '').trim().toUpperCase();\n  const word = String(e.status || '').trim().toLowerCase();\n  const status = DOWN.includes(word) ? 'down' : UP.includes(word) ? 'up' : null;\n  if (!status || !known.has(device)) continue; // not on the network map\n\n  // A router that lost power often boots with the wrong clock, so trust it only when it is close to ours\n  const told = Date.parse(e.at);\n  const close = Math.abs(told - Date.now()) < 10 * 60000;\n  alarms.push({ json: {\n    device, status, handled: false,\n    seen_at: new Date(close ? told : Date.now()).toISOString(),\n    note: String(e.note || '').slice(0, 200)\n  } });\n}\nreturn alarms;"
+      }
+    },
+    {
+      "id": "f0334642-89aa-4806-ae6a-8f9068c0a23a",
+      "name": "Save Alarms",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghafeer_events"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "device": "={{ $json.device }}",
+            "status": "={{ $json.status }}",
+            "seen_at": "={{ $json.seen_at }}",
+            "note": "={{ $json.note }}",
+            "handled": false
+          },
+          "schema": [
+            {
+              "id": "device",
+              "displayName": "device",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seen_at",
+              "displayName": "seen_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "handled",
+              "displayName": "handled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a823a99a-4d52-46c3-af36-f426af3714d6",
+      "name": "Let the Storm Settle",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $('Config - Edit Me').first().json.settle_seconds }}",
+        "unit": "seconds"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "4332cfb5-afd7-4301-a0c0-cdc88a625396",
+      "name": "Read Recent Alarms",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1660,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghafeer_events"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "createdAt",
+              "condition": "gte",
+              "keyValue": "={{ $now.minus({ minutes: $('Config - Edit Me').first().json.window_minutes }).toUTC().toISO() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "6709ef53-9705-4054-b059-c1459105a857",
+      "name": "Read Incidents",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1880,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghafeer_incidents"
+        },
+        "returnAll": false,
+        "limit": 200,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "DESC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e159ad8b-628b-432a-9d53-f61746af3d73",
+      "name": "Find the Failed Device",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2180,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// The network map decides which device failed. There is no AI in this node.\nconst cfg = $('Config - Edit Me').first().json;\nconst byId = new Map(cfg.devices.map(d => [d.id, d]));\nconst say = (id, key) => { const d = byId.get(id); return (cfg.language === 'ar' && d[key + '_ar']) || d[key]; };\nconst behind = id => cfg.devices.filter(d => d.parent === id).flatMap(d => [d.id, ...behind(d.id)]);\n\nconst rows = $('Read Recent Alarms').all().map(i => i.json).filter(r => byId.has(r.device)).sort((a, b) => a.id - b.id);\nconst past = $('Read Incidents').all().map(i => i.json).filter(p => byId.has(p.root_device));\nconst mine = Math.max(...$('Save Alarms').all().map(i => i.json.id));\nconst fresh = rows.filter(r => !r.handled);\nif (!fresh.length) return [];\n\n// One fault sends many alarms, and each alarm starts its own run.\n// Only the run that holds the newest alarm goes on. The others stop here.\nconst newest = fresh[fresh.length - 1].id;\nconst heldFor = (Date.now() - new Date(fresh[0].createdAt).getTime()) / 1000;\nif (newest > mine && heldFor < cfg.max_hold_seconds) return [];\n\n// Last known state of each device, and how often it changed\nconst last = {}, changes = {};\nfor (const r of rows) {\n  if (last[r.device] && last[r.device] !== r.status) changes[r.device] = (changes[r.device] || 0) + 1;\n  last[r.device] = r.status;\n}\nconst windowStart = Date.now() - cfg.window_minutes * 60000;\nconst active = past.filter(p => p.status === 'open' || (p.status === 'watch' && Date.parse(p.started_at) > windowStart));\nconst covered = new Set(active.flatMap(p => JSON.parse(p.affected || '[]')));\nconst flaps = id => (changes[id] || 0) >= cfg.flap_changes;\nconst failed = id => flaps(id) || (last[id] ? last[id] === 'down' : covered.has(id));\n\n// Climb the map from each failed device to the highest failed device above it\nconst topOf = id => {\n  let top = id;\n  for (let p = byId.get(id).parent; p; p = byId.get(p).parent) if (failed(p)) top = p;\n  return top;\n};\nconst groups = new Map();\nfor (const r of fresh) {\n  if (!failed(r.device)) continue;   // it came back on its own\n  const root = topOf(r.device);\n  if (covered.has(root)) continue;   // already reported\n  if (!groups.has(root)) groups.set(root, []);\n  groups.get(root).push(r);\n}\n\nconst severity = d => ['internet', 'router'].includes(d.type) ? 'critical' : (d.type !== 'camera' || d.critical) ? 'high' : 'normal';\nconst describe = root => ({\n  root, name: say(root, 'name'), place: say(root, 'place'),\n  type: byId.get(root).type, connects_to: byId.get(root).parent, severity: severity(byId.get(root))\n});\n\nconst problems = [...groups].map(([root, hits]) => {\n  const affected = [...new Set([root, ...hits.map(h => h.device)])];\n  const dark = [root, ...behind(root)].filter(id => byId.get(id).type === 'camera');\n  return {\n    kind: flaps(root) ? 'flapping' : 'down',\n    incident: 'GH-' + $now.toFormat('MMdd-HHmm') + '-' + root,\n    ...describe(root),\n    started_at: hits[0].seen_at, alarms: hits.length, affected,\n    blind_cameras: dark.map(id => say(id, 'place')),\n    state_changes: changes[root] || 0,\n    notes: [...new Set(hits.map(h => h.note).filter(Boolean))].slice(0, 5),\n    earlier_incidents: past.filter(p => p.root_device === root).slice(0, 5).map(p => p.started_at)\n  };\n});\n\nconst recovered = past\n  .filter(p => p.status === 'open' && last[p.root_device] === 'up' && !flaps(p.root_device))\n  .map(p => ({\n    kind: 'recovered', incident: p.incident, ...describe(p.root_device),\n    started_at: p.started_at, alarms: p.alarms, affected: JSON.parse(p.affected || '[]'),\n    diagnosis: p.diagnosis,\n    minutes: Math.max(1, Math.round((Date.now() - Date.parse(p.started_at)) / 60000))\n  }));\n\nreturn [{ json: { newest, incidents: [...problems, ...recovered] } }];"
+      }
+    },
+    {
+      "id": "7c96c2a1-efad-487a-803a-bd3aeada8820",
+      "name": "Mark Alarms Handled",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2400,
+        -120
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghafeer_events"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "lte",
+              "keyValue": "={{ $json.newest }}"
+            },
+            {
+              "keyName": "handled",
+              "condition": "isFalse"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "handled": true
+          },
+          "schema": [
+            {
+              "id": "handled",
+              "displayName": "handled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9336a6b7-af37-4d79-96d3-bcedf64ccae5",
+      "name": "One Item per Incident",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        120
+      ],
+      "parameters": {
+        "fieldToSplitOut": "incidents",
+        "options": {}
+      }
+    },
+    {
+      "id": "74e543cf-2f7b-4af0-b5e6-3f994d1ca759",
+      "name": "New Problem?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2700,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "kind",
+              "leftValue": "={{ $json.kind }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "rightValue": "recovered"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b230a995-449f-4951-ba72-f516064214bc",
+      "name": "Write the Checklist",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2940,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Incident:\n{{ JSON.stringify($json, null, 1) }}\n\nWrite in {{ $('Config - Edit Me').first().json.language === 'ar' ? 'simple Arabic that a Sudanese field technician uses at work. Keep device ids and words such as PoE and RJ45 in Latin letters.' : 'plain English.' }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You help a network and CCTV technician who is about to go on site. The incident was already diagnosed from the network map, so the failed device is certain. Never name a different failed device.\n\nReturn:\n- cause: the most likely physical reason, in one short sentence. Think of power, PoE budget, cable, connector, antenna alignment, heat, a loop, or the provider. Use earlier_incidents, state_changes and notes when they help. The message already carries the label \"Most likely\", so start with the reason itself and do not write \"probably\" or \"most likely\" again.\n- checks: 4 checks in the order to do them, quickest and most likely first. One action each, 14 words at most.\n- bring: up to 4 tools or spares worth carrying.\n\nUse only facts that are in the incident. Do not invent IP addresses, port numbers, models or distances."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "17f34b97-1eb4-4807-a3c6-e2a24d79747e",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        2920,
+        240
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "cachedResultName": "Claude Sonnet 5.6",
+          "mode": "list",
+          "value": "claude-sonnet-5-6"
+        },
+        "options": {
+          "maxTokensToSample": 1500
+        }
+      }
+    },
+    {
+      "id": "c9f12920-2630-4d22-a2a1-587ac86c2e0a",
+      "name": "Checklist Format",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3060,
+        240
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{ \"type\": \"object\", \"properties\": { \"cause\": { \"type\": \"string\", \"description\": \"Most likely physical reason, one short sentence\" }, \"checks\": { \"type\": \"array\", \"minItems\": 3, \"maxItems\": 5, \"items\": { \"type\": \"string\" } }, \"bring\": { \"type\": \"array\", \"maxItems\": 4, \"items\": { \"type\": \"string\" } } }, \"required\": [\"cause\", \"checks\", \"bring\"] }"
+      }
+    },
+    {
+      "id": "2bf35dca-7787-40f0-b7c5-f0f606748f6f",
+      "name": "Compose Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        120
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Builds the Telegram message and the row to save. If the AI is down, a standard checklist is used.\nconst ar = $('Config - Edit Me').first().json.language === 'ar';\nconst esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst dot = { critical: '🔴', high: '🟠', normal: '🟡' };\nconst and = ar ? '، ' : ', ';\nconst few = n => n >= 3 && n <= 10; // Arabic plural: 3 to 10\nconst minutes = n => !ar ? n + ' min' : n === 1 ? 'دقيقة واحدة' : n === 2 ? 'دقيقتين' : n + (few(n) ? ' دقائق' : ' دقيقة');\n\nreturn $input.all().map((item, i) => {\n  const inc = $('One Item per Incident').itemMatching(i).json;\n  const title = '<b>' + esc(inc.root) + ' ';\n  const lines = [];\n  let diagnosis = inc.diagnosis || '';\n\n  if (inc.kind === 'recovered') {\n    lines.push('🟢 ' + title + (ar ? 'رجع اشتغل</b>' : 'is back</b>'), esc(inc.name) + ' · ' + esc(inc.place));\n    lines.push((ar ? 'مدة الانقطاع: ' : 'Down for ') + minutes(inc.minutes));\n  } else {\n    const flapping = inc.kind === 'flapping';\n    const plan = item.json.output || {\n      cause: ar ? 'السبب ما محدد. ابدا بالكهرباء.' : 'Cause not known yet. Start with power.',\n      checks: ar\n        ? ['اتأكد من الكهرباء عند ' + inc.root, 'افحص الكيبل بين ' + inc.root + ' و ' + inc.connects_to, 'اعمل ping من الراوتر لـ ' + inc.root, 'اعمل إعادة تشغيل بعد الخطوات دي بس']\n        : ['Check power at ' + inc.root, 'Check the cable from ' + inc.root + ' to ' + inc.connects_to, 'Ping ' + inc.root + ' from the router', 'Restart it only after the steps above'],\n      bring: []\n    };\n    diagnosis = plan.cause;\n    lines.push(dot[inc.severity] + ' ' + title + (flapping ? (ar ? 'بيقطع ويرجع</b>' : 'keeps dropping</b>') : (ar ? 'واقف</b>' : 'is down</b>')));\n    lines.push(esc(inc.name) + ' · ' + esc(inc.place));\n    if (inc.alarms > 1) lines.push(ar ? inc.alarms + (few(inc.alarms) ? ' إنذارات' : ' إنذار') + ' سببها جهاز واحد' : inc.alarms + ' alarms, one cause');\n    if (inc.blind_cameras.length) {\n      const label = flapping ? (ar ? 'كاميرات بتقطع معاه' : 'Cameras dropping with it') : (ar ? 'كاميرات بدون صورة' : 'Cameras with no picture');\n      lines.push('<b>' + label + ':</b> ' + inc.blind_cameras.map(esc).join(and));\n    }\n    lines.push('', (ar ? '<b>الأرجح:</b> ' : '<b>Most likely:</b> ') + esc(plan.cause));\n    lines.push('', ar ? '<b>افحص بالترتيب:</b>' : '<b>Check in this order:</b>', ...plan.checks.map((c, n) => (n + 1) + '. ' + esc(c)));\n    if (plan.bring.length) lines.push('', (ar ? '<b>شيل معاك:</b> ' : '<b>Bring:</b> ') + plan.bring.map(esc).join(and));\n  }\n  lines.push('', '<code>' + esc(inc.incident) + '</code>');\n\n  const done = inc.kind === 'recovered';\n  return { json: {\n    text: lines.join('\\n'),\n    row: {\n      incident: inc.incident, root_device: inc.root, kind: done ? 'down' : inc.kind, severity: inc.severity,\n      status: done ? 'closed' : inc.kind === 'flapping' ? 'watch' : 'open',\n      started_at: inc.started_at, ended_at: done ? new Date().toISOString() : '',\n      alarms: inc.alarms, affected: JSON.stringify(inc.affected), diagnosis\n    }\n  }, pairedItem: i };\n});"
+      }
+    },
+    {
+      "id": "b8bfab25-ba9a-4c25-b026-df738bc93c1e",
+      "name": "Alarms of the Last Day",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        480
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghafeer_events"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "createdAt",
+              "condition": "gte",
+              "keyValue": "={{ $now.minus({ hours: 24 }).toUTC().toISO() }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a81012c3-c6c2-4136-a0b5-a42196e6e5d8",
+      "name": "Latest Incidents",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        480
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghafeer_incidents"
+        },
+        "returnAll": false,
+        "limit": 50,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "DESC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "9ed33114-a98c-4025-a3d8-ac0d2172a39d",
+      "name": "Build Status Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        480
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Config - Edit Me').first().json;\nconst esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst byId = new Map(cfg.devices.map(d => [d.id, d]));\nconst kids = id => cfg.devices.filter(d => d.parent === id);\nconst behind = id => kids(id).flatMap(d => [d.id, ...behind(d.id)]);\nconst alarms = $('Alarms of the Last Day').all().filter(i => i.json.status === 'down').length;\nconst incidents = $('Latest Incidents').all().map(i => i.json).filter(p => byId.has(p.root_device));\nconst dayAgo = Date.now() - 24 * 3600000;\nconst windowStart = Date.now() - cfg.window_minutes * 60000;\nconst live = incidents.filter(p => p.status === 'open' || (p.status === 'watch' && Date.parse(p.started_at) > windowStart));\n\n// State of every device, from the live incidents and the network map\nconst state = {};\nfor (const p of live) {\n  const unstable = p.status === 'watch';\n  for (const id of behind(p.root_device)) if (state[id] !== 'down') state[id] = unstable ? 'unstable' : 'cut off';\n  state[p.root_device] = unstable ? 'unstable' : 'down';\n}\nconst cameras = cfg.devices.filter(d => d.type === 'camera');\nconst blind = cameras.filter(d => ['down', 'cut off'].includes(state[d.id])).length;\n\nconst tile = d => '<div class=\"dev ' + (state[d.id] || 'ok').replace(' ', '-') + '\"><b>' + esc(d.id) + '</b><span>' + esc(d.name) + '</span><em>' + (state[d.id] || 'ok') + '</em></div>';\nconst tree = d => '<li>' + tile(d) + (kids(d.id).length ? '<ul>' + kids(d.id).map(tree).join('') + '</ul>' : '') + '</li>';\nconst when = t => DateTime.fromISO(t).setZone($now.zoneName).toFormat('d LLL, HH:mm');\nconst card = p => '<article class=\"' + p.status + '\"><h3>' + esc(p.root_device) + ' <small>' + esc(byId.get(p.root_device).name) + '</small></h3><p dir=\"auto\">' + esc(p.diagnosis) + '</p><footer>'\n  + p.alarms + (p.alarms === 1 ? ' alarm' : ' alarms') + ' in one message · ' + when(p.started_at) + (p.ended_at ? ' to ' + when(p.ended_at) : '') + ' · ' + p.status + '</footer></article>';\n\nconst headline = live.length\n  ? live.length + (live.length === 1 ? ' problem' : ' problems') + ' right now, ' + blind + ' of ' + cameras.length + ' cameras with no picture'\n  : 'All ' + cfg.devices.length + ' devices are answering';\nconst sent = incidents.filter(p => Date.parse(p.started_at) > dayAgo).length;\nconst summary = alarms + ' alarms in the last 24 hours became ' + sent + (sent === 1 ? ' message' : ' messages') + '. Checked ' + $now.toFormat('d LLL, HH:mm') + '.';\n\nconst css = ':root{--ink:#0b2a35;--wash:#e8eff0;--line:#bfd0d4;--mute:#48626b;--sun:#f4b41a;--brick:#c4391f;--palm:#2a7a4b}*{box-sizing:border-box;margin:0}body{font:16px/1.55 \"Readex Pro\",\"Segoe UI\",Tahoma,Arial,sans-serif;background:var(--wash);color:var(--ink)}header{background:var(--ink);color:#fff;padding:32px clamp(18px,5vw,64px) 46px;position:relative}header:after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:16px;background:conic-gradient(from 135deg at top,var(--sun) 90deg,transparent 0) 0 0/32px 16px repeat-x}header p{color:#b9d3da}h1{font-size:clamp(24px,4.4vw,40px);line-height:1.2;font-weight:600;margin:6px 0 10px;text-wrap:balance;max-width:24ch}main{display:grid;gap:36px;padding:32px clamp(18px,5vw,64px) 64px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}h2{font-size:19px;margin-bottom:14px}ul{list-style:none;padding:0}ul ul{margin-inline-start:17px;padding-inline-start:20px;border-inline-start:2px solid var(--line)}li{padding-top:8px}.dev{display:grid;grid-template-columns:78px 1fr auto;gap:2px 10px;align-items:center;background:#fff;border-radius:6px;padding:9px 12px;border-inline-start:6px solid var(--palm)}.dev span{color:var(--mute);font-size:14px}.dev em{font-style:normal;font-size:13px;color:var(--palm);white-space:nowrap}.dev.down{background:var(--brick);border-color:var(--brick)}.dev.down *{color:#fff}.dev.cut-off{border-color:var(--brick);background:repeating-linear-gradient(135deg,#fff 0 9px,#f6e3de 9px 18px)}.dev.cut-off em{color:#a32c15}.dev.unstable{border-color:var(--sun);background:#fff5da}.dev.unstable em{color:#7d5600}article{background:#fff;border-radius:6px;padding:16px 18px;margin-bottom:12px;border-top:4px solid var(--brick)}article.closed{border-color:var(--palm)}article.watch{border-color:var(--sun)}h3{font-size:17px}h3 small{font-weight:400;color:var(--mute);font-size:14px}article p{margin:6px 0 8px}footer{font-size:13px;color:var(--mute)}@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}ul ul{margin-inline-start:8px;padding-inline-start:12px}.dev{grid-template-columns:1fr auto}.dev span{grid-column:1/-1;order:3}}';\n\nconst html = '<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Ghafeer status</title><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&display=swap\"><style>' + css + '</style></head><body><header><p>Ghafeer · ' + esc(cfg.site) + '</p><h1>' + headline + '</h1><p>' + summary + '</p></header><main><section><h2>Network map</h2><ul>' + cfg.devices.filter(d => !d.parent).map(tree).join('') + '</ul></section><section><h2>Incidents</h2>' + (incidents.slice(0, 8).map(card).join('') || '<p>No incidents yet.</p>') + '</section></main></body></html>';\nreturn [{ json: { html } }];"
+      }
+    },
+    {
+      "id": "f89badd9-ef4b-4bcb-a73d-42488c9e1ad3",
+      "name": "Show Status Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        480
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "feacdfda-2501-4310-a144-e74c8ca5b061",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3520,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $('Config - Edit Me').first().json.telegram_chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "disabled": false
+    },
+    {
+      "id": "bebe2562-1256-4ef9-b0f6-57e85dd73e8c",
+      "name": "Save Incident",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3520,
+        240
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghafeer_incidents"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "incident",
+              "condition": "eq",
+              "keyValue": "={{ $json.row.incident }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "incident": "={{ $json.row.incident }}",
+            "root_device": "={{ $json.row.root_device }}",
+            "kind": "={{ $json.row.kind }}",
+            "severity": "={{ $json.row.severity }}",
+            "status": "={{ $json.row.status }}",
+            "started_at": "={{ $json.row.started_at }}",
+            "ended_at": "={{ $json.row.ended_at }}",
+            "alarms": "={{ $json.row.alarms }}",
+            "affected": "={{ $json.row.affected }}",
+            "diagnosis": "={{ $json.row.diagnosis }}"
+          },
+          "schema": [
+            {
+              "id": "incident",
+              "displayName": "incident",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "root_device",
+              "displayName": "root_device",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kind",
+              "displayName": "kind",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ended_at",
+              "displayName": "ended_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "alarms",
+              "displayName": "alarms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "affected",
+              "displayName": "affected",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "diagnosis",
+              "displayName": "diagnosis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5b16fc61-e7c3-48d7-a7e9-a77227bd2519",
+      "name": "Start Here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -520
+      ],
+      "parameters": {
+        "content": "## Ghafeer, the network watchman\nOne broken switch can send ten alarms. Ghafeer sends one message: what failed, which cameras lost their picture, and what to check first.\n\n**Set it up**\n1. Make two data tables: `saqia_ghafeer_events` and `saqia_ghafeer_incidents` (columns are in the README).\n2. Add your Claude and Telegram accounts to the two nodes that ask for them.\n3. In **Config - Edit Me**, write your own devices. Each device names the one it connects to.\n4. Change the key in **Router Alert**, then point your router at that address.\n\n**What the AI may not do:** choose the failed device. The network map does that.",
+        "height": 330,
+        "width": 620
+      }
+    },
+    {
+      "id": "4afc189c-68d3-4ade-a663-872f79ea2208",
+      "name": "Answer the Router",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "respondWith": "text",
+        "responseBody": "received"
+      }
+    }
+  ],
+  "connections": {
+    "Router Alert": {
+      "main": [
+        [
+          {
+            "node": "Config - Edit Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config - Edit Me": {
+      "main": [
+        [
+          {
+            "node": "Alarm or Page Visit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status Page Visit": {
+      "main": [
+        [
+          {
+            "node": "Config - Edit Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alarm or Page Visit?": {
+      "main": [
+        [
+          {
+            "node": "Answer the Router",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alarms of the Last Day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Incoming": {
+      "main": [
+        [
+          {
+            "node": "Save Alarms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Alarms": {
+      "main": [
+        [
+          {
+            "node": "Let the Storm Settle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Let the Storm Settle": {
+      "main": [
+        [
+          {
+            "node": "Read Recent Alarms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Recent Alarms": {
+      "main": [
+        [
+          {
+            "node": "Read Incidents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Incidents": {
+      "main": [
+        [
+          {
+            "node": "Find the Failed Device",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the Failed Device": {
+      "main": [
+        [
+          {
+            "node": "Mark Alarms Handled",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "One Item per Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Item per Incident": {
+      "main": [
+        [
+          {
+            "node": "New Problem?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Problem?": {
+      "main": [
+        [
+          {
+            "node": "Write the Checklist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compose Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the Checklist": {
+      "main": [
+        [
+          {
+            "node": "Compose Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the Checklist",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checklist Format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write the Checklist",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Message": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Alarms of the Last Day": {
+      "main": [
+        [
+          {
+            "node": "Latest Incidents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Latest Incidents": {
+      "main": [
+        [
+          {
+            "node": "Build Status Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Status Page": {
+      "main": [
+        [
+          {
+            "node": "Show Status Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer the Router": {
+      "main": [
+        [
+          {
+            "node": "Normalize Incoming",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Africa/Juba",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [
+    {
+      "id": "a2b21f4e-a914-4e9c-81f9-9adc850bbd5b",
+      "name": "Find the failed device",
+      "description": "Climbs the network map from each failed device to the one above them all. Rules only, no AI",
+      "nodeIds": [
+        "e159ad8b-628b-432a-9d53-f61746af3d73",
+        "7c96c2a1-efad-487a-803a-bd3aeada8820",
+        "9336a6b7-af37-4d79-96d3-bcedf64ccae5"
+      ]
+    },
+    {
+      "id": "22cb9d9b-79ad-47b5-b857-dfa1730022a7",
+      "name": "Alert the technician",
+      "description": "Claude writes what to check first, then one Telegram message goes out and the incident is saved",
+      "nodeIds": [
+        "74e543cf-2f7b-4af0-b5e6-3f994d1ca759",
+        "b230a995-449f-4951-ba72-f516064214bc",
+        "17f34b97-1eb4-4807-a3c6-e2a24d79747e",
+        "c9f12920-2630-4d22-a2a1-587ac86c2e0a",
+        "2bf35dca-7787-40f0-b7c5-f0f606748f6f",
+        "feacdfda-2501-4310-a144-e74c8ca5b061",
+        "bebe2562-1256-4ef9-b0f6-57e85dd73e8c"
+      ]
+    },
+    {
+      "id": "119324ff-0856-4df0-b605-8ba62ab1b26b",
+      "name": "Show the status page",
+      "description": "A live web page: the network map coloured by state, with the latest incidents beside it",
+      "nodeIds": [
+        "b8bfab25-ba9a-4c25-b026-df738bc93c1e",
+        "a81012c3-c6c2-4136-a0b5-a42196e6e5d8",
+        "9ed33114-a98c-4025-a3d8-ac0d2172a39d",
+        "f89badd9-ef4b-4bcb-a73d-42488c9e1ad3"
+      ]
+    },
+    {
+      "id": "121f58e4-86af-4358-a880-6ab54184b8ce",
+      "name": "Collect the alarms",
+      "description": "Answers the router at once, saves every alarm, waits a few seconds for the rest of the storm, then reads them back",
+      "nodeIds": [
+        "4afc189c-68d3-4ade-a663-872f79ea2208",
+        "f9a9dafd-b054-434d-9ef8-98f309d86ea7",
+        "f0334642-89aa-4806-ae6a-8f9068c0a23a",
+        "a823a99a-4d52-46c3-af36-f426af3714d6",
+        "4332cfb5-afd7-4301-a0c0-cdc88a625396",
+        "6709ef53-9705-4054-b059-c1459105a857"
+      ]
+    }
+  ],
+  "pinData": {},
+  "active": false
+}

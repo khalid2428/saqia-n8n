@@ -1,0 +1,592 @@
+{
+  "name": "Saqia 03 - Ghirbal (List Cleaner)",
+  "nodes": [
+    {
+      "id": "da4580cc-7c1a-4f4d-bcb9-42087955c73a",
+      "name": "Upload List",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "none",
+        "formTitle": "Check a list / راجع كشف",
+        "formDescription": "Upload an Excel or CSV file, or paste rows with a heading line. Leave both empty to try a made-up example.\nارفع ملف Excel أو CSV، أو الصق الصفوف مع سطر العناوين. لو خليتهم فاضيين بيشتغل بمثال جاهز.",
+        "formFields": {
+          "values": [
+            {
+              "fieldName": "list_file",
+              "fieldLabel": "List file / ملف الكشف",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".xlsx,.xls,.csv",
+              "requiredField": false
+            },
+            {
+              "fieldName": "rows",
+              "fieldLabel": "Or paste rows / أو الصق الصفوف",
+              "fieldType": "textarea",
+              "placeholder": "الرقم,الاسم,الهاتف,العمر,النوع,الموقع",
+              "requiredField": false
+            },
+            {
+              "fieldName": "strictness",
+              "fieldLabel": "How strict should name matching be? / دقة مطابقة الأسماء",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Balanced"
+                  },
+                  {
+                    "option": "Strict"
+                  },
+                  {
+                    "option": "Wide"
+                  }
+                ]
+              },
+              "defaultValue": "Balanced",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "ghirbal",
+          "appendAttribution": false,
+          "buttonLabel": "Check the list / راجع",
+          "ignoreBots": true,
+          "customCss": ":root{--font-family:\"Readex Pro\",\"Segoe UI\",Tahoma,sans-serif;--color-background:#e8eff0;--color-card-bg:#ffffff;--color-card-border:#bfd0d4;--color-card-shadow:rgba(11,42,53,.08);--color-header:#0b2a35;--color-header-subtext:#48626b;--color-label:#0b2a35;--color-input-border:#9fb6bc;--color-input-text:#0b2a35;--color-focus-border:#0e6079;--color-submit-btn-bg:#0b2a35;--color-submit-btn-text:#ffffff;--color-required:#c4391f;--font-size-header:26px;--font-size-label:15px;--font-size-input:16px;--font-size-paragraph:15px;--border-radius-card:8px;--border-radius-input:6px}.card{border-top:6px solid #f4b41a}.form-header h1{font-weight:600}.form-header p{white-space:pre-line;color:#48626b}textarea.form-input{min-height:150px}input.form-input,textarea.form-input{unicode-bidi:plaintext;text-align:start}"
+        }
+      }
+    },
+    {
+      "id": "7827988e-145a-4394-a3b6-922dc7c624c9",
+      "name": "Config - Edit Me",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"title\": \"Demo distribution list\",\n  \"max_rows\": 3000,\n  \"phone_rule\": \"^0[19][0-9]{8}$\",\n  \"country_codes\": [\"249\", \"211\"],\n  \"oldest_age\": 105,\n  \"biggest_family\": 25,\n  \"columns\": {\n    \"id\": [\"id\", \"no\", \"card\", \"رقم\", \"الرقم\", \"رقم البطاقة\", \"الكود\"],\n    \"name\": [\"name\", \"full name\", \"beneficiary\", \"الاسم\", \"الاسم الكامل\", \"الاسم رباعي\", \"اسم المستفيد\"],\n    \"phone\": [\"phone\", \"mobile\", \"tel\", \"الهاتف\", \"التلفون\", \"رقم الهاتف\", \"رقم التلفون\", \"جوال\"],\n    \"age\": [\"age\", \"العمر\", \"السن\"],\n    \"sex\": [\"sex\", \"gender\", \"النوع\", \"الجنس\"],\n    \"site\": [\"site\", \"location\", \"village\", \"block\", \"الموقع\", \"المكان\", \"القرية\", \"البلوك\", \"المعسكر\"],\n    \"family\": [\"family\", \"family size\", \"household size\", \"hh size\", \"عدد الأفراد\", \"أفراد الأسرة\", \"حجم الأسرة\"]\n  },\n  \"female\": [\"f\", \"female\", \"woman\", \"girl\", \"أنثى\", \"امرأة\", \"بنت\"],\n  \"male\": [\"m\", \"male\", \"man\", \"boy\", \"ذكر\", \"رجل\", \"ولد\"],\n  \"place_words\": { \"block\": \"بلوك\", \"camp\": \"معسكر\", \"village\": \"قرية\", \"north\": \"شمال\", \"south\": \"جنوب\", \"east\": \"شرق\", \"west\": \"غرب\" },\n  \"easy_slips\": [\"ضظ\", \"ذز\", \"ذد\", \"سص\", \"تط\", \"قغ\", \"ثس\", \"ثت\", \"حه\", \"قك\"],\n  \"never_same\": [[\"محمد\", \"محمود\"], [\"محمد\", \"احمد\"], [\"احمد\", \"حامد\"], [\"احمد\", \"حمد\"], [\"حامد\", \"حمد\"], [\"حسن\", \"حسين\"], [\"عمر\", \"عامر\"], [\"عمر\", \"عمار\"], [\"آمنة\", \"أمينة\"], [\"سعد\", \"سعيد\"], [\"سالم\", \"سليم\"], [\"جمال\", \"جميل\"], [\"كمال\", \"كامل\"], [\"علي\", \"عليا\"], [\"نور\", \"نورة\"], [\"صالح\", \"صلاح\"], [\"خالد\", \"خليل\"], [\"زينب\", \"زينة\"]],\n  \"common_names\": [\n    [\"محمد\", \"m[ou]?h+a?m+[aeiou]*d\"], [\"محمود\", \"mahm[ou]+d\"], [\"أحمد\", \"ah+m[ae]d\"], [\"حامد\", \"ha+mid\"], [\"حسن\", \"has+an\"], [\"حسين\", \"h[ou]+s+[aei]+n\"],\n    [\"عثمان\", \"[ou]+(s|th)man\"], [\"عمر\", \"[ou]m[ae]r\"], [\"علي\", \"ali\"], [\"آدم\", \"adam\"], [\"إبراهيم\", \"[ie]br[ae]+h[ie]+m\"], [\"إسماعيل\", \"[ie]sm[ae]+[ie]*l\"],\n    [\"إسحق\", \"[ie]sh?a+[gqk]\"], [\"يعقوب\", \"ya+[gqk]o+u?b\"], [\"يوسف\", \"y[ou]+s+[ie]f\"], [\"يحيى\", \"yah[iy]+a\"], [\"موسى\", \"m[ou]+s+a\"], [\"عيسى\", \"[ie]+s+a\"],\n    [\"خديجة\", \"kh?ad[ie]+[jg]a\"], [\"فاطمة\", \"fat[ie]?ma\"], [\"عائشة\", \"a+[iy]?[ie]?sha\"], [\"مريم\", \"m[ae]r[iy]+[ae]?m\"], [\"زينب\", \"z[ae]+[iy]n[ae]b\"], [\"حليمة\", \"hal[ie]+ma\"], [\"حواء\", \"haw+a+h?\"],\n    [\"آمنة\", \"amna\"], [\"أمينة\", \"am[ie]+na\"], [\"عبدالله\", \"abd[aeu]l+a+h?\"], [\"عبدالرحمن\", \"abd[aeu]*l?r+a?h?man\"], [\"صالح\", \"sal[ie]+h\"], [\"صلاح\", \"salah\"],\n    [\"بشير\", \"bash[ie]+r\"], [\"طاهر\", \"tah[ie]+r\"], [\"خالد\", \"kh?al[ie]+d\"], [\"هارون\", \"har[ou]+n\"], [\"زكريا\", \"zakar[iy]+a\"], [\"سليمان\", \"s[ou]l[ie]+man\"], [\"مصطفى\", \"m[ou]st[ao]?fa\"], [\"نورالدين\", \"n[ou]+r[aeu]l?d+[ie]+n\"]\n  ],\n  \"sample\": \"الرقم,الاسم,الهاتف,العمر,النوع,الموقع,عدد الأفراد\\n1001,عبد الله آدم إسحق,0912340001,34,ذكر,بلوك 1,6\\n1002,فاطمة محمد أحمد,0912340002,29,أنثى,بلوك 1,4\\n1003,محمد عثمان علي,0912340003,41,ذكر,بلوك 2,7\\n1004,محمود عثمان علي,0912340004,38,ذكر,بلوك 2,5\\n1005,عبدالله ادم اسحاق,,35,ذكر,بلوك 1,6\\n1006,Fatma Mohamed Ahmed,+249 91 234 0002,30,F,Block 1,4\\n1007,أحمد آدم موسى,0912340007,27,ذكر,بلوك 3,3\\n1008,حامد آدم موسى,0912340008,25,ذكر,بلوك 3,2\\n1009,خديجة يعقوب هارون,0912340009,45,أنثى,بلوك 2,8\\n1010,Khadija Yagoub Haroun,,45,F,Block 2,8\\n1011,نور الدين حسن يوسف,0912340011,52,ذكر,بلوك 3,9\\n1012,نورالدين حسن يوسف علي,٠٩١٢٣٤٠٠١١,52,ذكر,بلوك 3,9\\n1013,إبراهيم آدم عمر,0912340013,63,ذكر,بلوك 1,5\\n1014,إبراهيم آدم عمر,0912340014,19,ذكر,بلوك 1,1\\n1015,مريم إسماعيل بشير,0912340015,33,أنثى,بلوك 2,6\\n1016,زينب صالح طاهر,0912340016,150,أنثى,بلوك 2,4\\n1017,حليمة عيسى,0912340017,22,أنثى,بلوك 3,3\\n1018,يوسف خالد أمير,12345,31,ذكر,بلوك 1,4\\n1019,آمنة سليمان زكريا,0912340019,,أنثى,بلوك 3,7\\n1020,عائشة مصطفى عمر,0912340020,28,,بلوك 2,5\\n1021,هارون يحيى آدم,0912340099,40,ذكر,بلوك 1,6\\n1022,سعاد بشير حسن,0912340099,36,أنثى,بلوك 1,5\\n1023,طاهر موسى علي,0912340099,44,ذكر,بلوك 1,7\\n1015,حواء إبراهيم نور,0912340024,26,أنثى,بلوك 3,2\\n1025,مريم اسماعيل بشير,0912340015,33,أنثى,بلوك 2,6\\n1026,سعاد الطيب موسى,0912340026,36,أنثى,بلوك 2,5\\n1027,Souad Eltayeb Musa,,37,F,Block 3,5\"\n}",
+        "includeOtherFields": false,
+        "options": {}
+      }
+    },
+    {
+      "id": "6743086d-be3b-4140-869d-68715c13c5d9",
+      "name": "Normalize Incoming",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// A file wins over pasted text. With neither, the made-up example in Config is used.\nconst item = $('Upload List').first();\nconst form = item.json;\nconst file = Object.values(item.binary || {})[0];\nconst pasted = String(form.rows || '').trim();\nconst fileName = String((file && file.fileName) || '').toLowerCase();\nconst source = file ? (fileName.endsWith('.csv') ? 'csv' : 'excel') : pasted ? 'pasted' : 'example';\n\nconst out = { json: {\n  source,\n  strictness: String(form.strictness || 'Balanced').toLowerCase(),\n  text: file ? '' : pasted || $('Config - Edit Me').first().json.sample\n} };\nif (file) out.binary = { data: file };\nreturn [out];"
+      }
+    },
+    {
+      "id": "6805e24d-edd2-4b1f-bae8-f718c7bbcd4f",
+      "name": "What Did They Send?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "renameOutput": true,
+              "outputKey": "Excel",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "x",
+                    "leftValue": "={{ $json.source }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "excel"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "renameOutput": true,
+              "outputKey": "CSV",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "c",
+                    "leftValue": "={{ $json.source }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "csv"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Text"
+        }
+      }
+    },
+    {
+      "id": "0b6d4669-fb8d-40ec-993f-c1878d766864",
+      "name": "Read Excel",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        -200
+      ],
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "data",
+        "options": {
+          "includeEmptyCells": true
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "a42cb62d-628b-4f53-97f9-73e722ab119e",
+      "name": "Tidy the Columns",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Finds the columns by their headings, in Arabic or English, and cleans every cell\nconst cfg = $('Config - Edit Me').first().json;\nconst all = $input.all().map(i => i.json);\nconst input = all.slice(0, cfg.max_rows);\nconst simple = s => String(s === undefined || s === null ? '' : s).normalize('NFKD').toLowerCase()\n  .replace(/[\\u064B-\\u065F\\u0670\\u0640]/g, '').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[_\\s]+/g, ' ').trim();\n\nconst headings = Object.keys(input[0] || {});\nconst column = {};\nconst taken = new Set();\nfor (const exact of [true, false]) {\n  for (const [key, names] of Object.entries(cfg.columns)) {\n    if (column[key]) continue;\n    const wanted = names.map(simple);\n    const hit = headings.find(h => !taken.has(h) && (exact ? wanted.includes(simple(h)) : wanted.some(w => w.length > 3 && simple(h).includes(w))));\n    if (hit) { column[key] = hit; taken.add(hit); }\n  }\n}\n\nconst latinDigits = s => String(s === undefined || s === null ? '' : s)\n  .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();\nconst phone = raw => {\n  let d = latinDigits(raw).replace(/[^0-9]/g, '').replace(/^00/, '');\n  for (const code of cfg.country_codes) if (d.length === code.length + 9 && d.startsWith(code)) d = d.slice(code.length);\n  return d.length === 9 && !d.startsWith('0') ? '0' + d : d;\n};\nconst number = raw => { const t = latinDigits(raw); return t === '' || isNaN(Number(t)) ? null : Number(t); };\nconst female = cfg.female.map(simple), male = cfg.male.map(simple);\nconst sex = raw => female.includes(simple(raw)) ? 'F' : male.includes(simple(raw)) ? 'M' : '';\n\nconst rows = input\n  .map((r, i) => ({\n    line: i + 2, // the heading is line 1\n    id: latinDigits(r[column.id]),\n    name: String(r[column.name] || '').replace(/\\s+/g, ' ').trim(),\n    phone: phone(r[column.phone]), phone_written: latinDigits(r[column.phone]),\n    age: number(r[column.age]), sex: sex(r[column.sex]),\n    site: latinDigits(r[column.site]), family: number(r[column.family])\n  }))\n  .filter(r => r.name || r.id || r.phone);\n\nreturn [{ json: { rows, columns_found: column, not_checked: all.length - input.length, strictness: $('Normalize Incoming').first().json.strictness } }];"
+      }
+    },
+    {
+      "id": "83cecdb6-fc4e-4d48-8b91-2f4fe8227b74",
+      "name": "Read CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "enableBOM": true,
+          "relaxQuotes": true,
+          "includeEmptyCells": true
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "20d53da7-e9b7-4de8-afdd-f461e87e4755",
+      "name": "Read Pasted Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Rows copied from Excel use tabs; other lists use commas or semicolons\nconst text = $input.first().json.text.replace(/\\r/g, '');\nconst mark = ['\\t', ';', '،', ','].find(m => text.split('\\n')[0].includes(m)) || ',';\n\nconst table = [[]];\nlet cell = '', quoted = false;\nfor (let i = 0; i < text.length; i++) {\n  const c = text[i];\n  if (c === '\"') { if (quoted && text[i + 1] === '\"') { cell += '\"'; i++; } else quoted = !quoted; }\n  else if (!quoted && (c === mark || c === '\\n')) { table[table.length - 1].push(cell); cell = ''; if (c === '\\n') table.push([]); }\n  else cell += c;\n}\ntable[table.length - 1].push(cell);\n\nconst [heading, ...rows] = table.filter(r => r.some(c => c.trim()));\nreturn rows.map(r => ({ json: Object.fromEntries(heading.map((h, i) => [h.trim() || 'column ' + (i + 1), r[i] || ''])) }));"
+      }
+    },
+    {
+      "id": "77d14e07-7979-45d9-b506-e51604bbfdba",
+      "name": "Find the Duplicates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Compares every pair of names, letter by letter. No AI: people's names never leave this server.\nconst cfg = $('Config - Edit Me').first().json;\nconst rows = $('Tidy the Columns').first().json.rows;\nconst slack = { strict: 0.04, balanced: 0, wide: -0.05 }[$('Tidy the Columns').first().json.strictness] || 0;\n\n// 1. One spelling for each Arabic letter family, and joined names such as Abd Allah written as one word\nconst fold = s => String(s || '').normalize('NFKD').toLowerCase()\n  .replace(/[\\u064B-\\u065F\\u0670\\u0640\\u0300-\\u036F'’.-]/g, '')\n  .replace(/\\u0671/g, 'ا').replace(/[\\u0649\\u06CC]/g, 'ي').replace(/\\u0629/g, 'ه').replace(/\\u06A9/g, 'ك')\n  .replace(/[^\\p{L} ]/gu, ' ').replace(/\\s+/g, ' ').trim();\nconst join = s => (' ' + s + ' ')\n  .replace(/ (عبد|ابو|ام) (?=\\S)/g, ' $1').replace(/ (الدين|الله)(?= )/g, '$1')\n  .replace(/ (abd|abu|abo|um|om) (?=\\S)/g, ' $1').replace(/ (abdul|abdel|abdal|el|al) (?=\\S)/g, ' $1')\n  .replace(/ (eldin|aldin|eddin|uddin|allah|alla)(?= )/g, '$1').trim();\nconst place = s => String(s).normalize('NFKD').toLowerCase().split(/[ -]+/).map(w => cfg.place_words[w] || w).join(' ');\nconst isArabic = w => /[\\u0600-\\u06FF]/.test(w);\n\n// 2. English spellings of the most common names, turned back into Arabic\nconst common = cfg.common_names.map(([ar, pattern]) => [join(fold(ar)), new RegExp('^(' + pattern + ')$')]);\nconst toArabic = w => { const hit = isArabic(w) ? null : common.find(([, re]) => re.test(w)); return hit ? hit[0] : w; };\n\n// 3. For other names, compare the consonants only: Khadija and خديجة both become XDG\nconst AR = { ب:'B', ت:'T', ث:'S', ج:'G', ح:'H', خ:'X', د:'D', ذ:'Z', ر:'R', ز:'Z', س:'S', ش:'C', ص:'S', ض:'D', ط:'T', ظ:'Z', غ:'G', ف:'F', ق:'G', ك:'K', ل:'L', م:'M', ن:'N', ه:'H' };\nconst LAT = { b:'B', p:'B', t:'T', j:'G', h:'H', d:'D', z:'Z', r:'R', s:'S', f:'F', v:'F', g:'G', q:'G', k:'K', c:'K', l:'L', m:'M', n:'N' };\nconst bones = w => {\n  let out;\n  if (isArabic(w)) out = [...w.replace(/^ال(?=...)/, '').replace(/ه$/, '')].map((c, i) => AR[c] || (i === 0 ? 'A' : '')).join('');\n  else {\n    const t = w.replace(/^(el|al)(?=...)/, '').replace(/kh/g, '1').replace(/sh|ch/g, '2').replace(/gh/g, '3').replace(/th/g, 's').replace(/dh/g, 'd').replace(/h$/, '');\n    out = [...t].map((c, i) => ({ 1: 'X', 2: 'C', 3: 'G' })[c] || LAT[c] || (i === 0 ? 'A' : '')).join('');\n  }\n  return out.replace(/SH/g, 'C').replace(/(.)\\1+/g, '$1').replace(/^ABDL(?=.)/, 'ABD');\n};\n\n// 4. Edit distance where a likely typing slip costs less than a different letter\nconst slips = new Set(cfg.easy_slips.flatMap(p => [p, [...p].reverse().join('')]));\nconst weak = new Set(['ا', 'و', 'ي', 'ه', 'ء', 'a', 'e', 'i', 'o', 'u', 'h', 'y', 'w']);\nconst distance = (a, b) => {\n  let prev = [0];\n  for (const c of b) prev.push(prev[prev.length - 1] + (weak.has(c) ? 0.5 : 1));\n  for (let i = 1; i <= a.length; i++) {\n    const row = [prev[0] + (weak.has(a[i - 1]) ? 0.5 : 1)];\n    for (let j = 1; j <= b.length; j++) {\n      const swap = a[i - 1] === b[j - 1] ? 0 : slips.has(a[i - 1] + b[j - 1]) ? 0.4 : 1;\n      row.push(Math.min(prev[j - 1] + swap, prev[j] + (weak.has(a[i - 1]) ? 0.5 : 1), row[j - 1] + (weak.has(b[j - 1]) ? 0.5 : 1)));\n    }\n    prev = row;\n  }\n  return prev[b.length];\n};\nconst different = new Set(cfg.never_same.flatMap(([a, b]) => [fold(a) + '|' + fold(b), fold(b) + '|' + fold(a)]));\nconst memo = new Map();\nconst sameWord = (a, b) => {\n  if (a === b) return 1;\n  const key = a + '|' + b;\n  if (memo.has(key)) return memo.get(key);\n  let s;\n  if (different.has(key)) s = 0.3;\n  else if (isArabic(a) === isArabic(b)) s = 1 - distance(a, b) / Math.max(a.length, b.length);\n  else { const x = bones(a), y = bones(b); s = x === y && x.length > 1 ? 0.94 : 0.85 * (1 - distance(x, y) / Math.max(x.length, y.length, 1)); }\n  memo.set(key, s);\n  return s;\n};\n\n// 5. A Sudanese name is a chain: own name, father, grandfather. Own name counts most,\n//    and a weak own name stops the match, because brothers share everything after it.\nconst weight = [0.4, 0.3, 0.2, 0.1];\nconst chain = (a, b) => {\n  const n = Math.min(a.length, b.length, 4);\n  if (n < 2) return 0;\n  let sum = 0, total = 0;\n  for (let i = 0; i < n; i++) { sum += weight[i] * sameWord(a[i], b[i]); total += weight[i]; }\n  return sum / total;\n};\nconst sameName = (a, b) => {\n  if (sameWord(a[0], b[0]) < 0.72) return 0;\n  let best = chain(a, b);\n  // one generation left out in the longer name\n  const [long, short] = a.length >= b.length ? [a, b] : [b, a];\n  if (long.length > short.length) for (let i = 1; i < long.length - 1; i++) best = Math.max(best, chain(long.filter((_, k) => k !== i), short) - 0.07);\n  return Math.min(a.length, b.length) < 3 ? Math.min(best, 0.89) : best;\n};\n\nconst people = rows.map(r => ({ ...r, words: join(fold(r.name)).split(' ').filter(Boolean).map(toArabic) }));\nconst pairs = [];\nfor (let i = 0; i < people.length; i++) {\n  for (let j = i + 1; j < people.length; j++) {\n    const a = people[i], b = people[j];\n    const sameId = Boolean(a.id && a.id === b.id);\n    const samePhone = Boolean(a.phone && a.phone === b.phone);\n    const s = a.words.length && b.words.length ? sameName(a.words, b.words) : 0;\n    if (s < 0.8 + slack) continue;\n    const gap = a.age !== null && b.age !== null ? Math.abs(a.age - b.age) : null;\n    const sameSite = Boolean(a.site && place(a.site) === place(b.site));\n    const why = [];\n    if (sameId) why.push('same ID number');\n    if (s >= 0.995) why.push('same name'); else if (s >= 0.8) why.push('names ' + Math.round(s * 100) + '% alike');\n    if (samePhone) why.push('same phone');\n    if (sameSite) why.push('same place');\n    if (gap !== null && gap <= 2) why.push(gap === 0 ? 'same age' : 'ages ' + a.age + ' and ' + b.age);\n\n    // Two people can share a full name, so a wide age gap or a different sex breaks the match\n    const clash = (gap !== null && gap > 8) || (a.sex && b.sex && a.sex !== b.sex);\n    let level = null;\n    if (sameId || (samePhone && s >= 0.86 + slack)) level = 'almost certain';\n    else if (clash) level = samePhone && s >= 0.9 + slack ? 'check' : null;\n    else if (s >= 0.93 + slack && sameSite && gap !== null && gap <= 3) level = 'almost certain';\n    else if (samePhone || (s >= 0.9 + slack && (sameSite || (gap !== null && gap <= 3)))) level = 'likely';\n    else if (s >= 0.93 + slack) level = 'check';\n    if (level) pairs.push({ a: i, b: j, level, why });\n  }\n}\n\n// 6. Join pairs into groups: if 1 matches 2 and 2 matches 3, a person should see all three together\nconst parent = people.map((_, i) => i);\nconst top = i => parent[i] === i ? i : (parent[i] = top(parent[i]));\nfor (const p of pairs) parent[top(p.a)] = top(p.b);\nconst rank = { 'almost certain': 3, likely: 2, check: 1 };\nconst groups = {};\nfor (const p of pairs) {\n  const g = groups[top(p.a)] = groups[top(p.a)] || { rows: new Set(), level: 'check', why: new Set() };\n  g.rows.add(p.a).add(p.b);\n  if (rank[p.level] > rank[g.level]) g.level = p.level;\n  p.why.forEach(w => g.why.add(w));\n}\nconst list = Object.values(groups).map(g => ({ level: g.level, why: [...g.why], rows: [...g.rows].sort((x, y) => x - y) }))\n  .sort((x, y) => rank[y.level] - rank[x.level]);\nreturn [{ json: { groups: list, compared: people.length * (people.length - 1) / 2 } }];"
+      }
+    },
+    {
+      "id": "d623cc3d-b84f-4e91-a82a-e3e83b137832",
+      "name": "Check the Quality",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Plain checks that anyone can repeat by hand\nconst cfg = $('Config - Edit Me').first().json;\nconst tidy = $('Tidy the Columns').first().json;\nconst rows = tidy.rows;\nconst groups = $input.first().json.groups;\nconst goodPhone = new RegExp(cfg.phone_rule);\nconst inGroup = new Map();\ngroups.forEach((g, n) => g.rows.forEach(i => inGroup.set(i, n)));\n\nconst problems = rows.map(() => []);\nconst same = key => { const m = {}; rows.forEach((r, i) => { if (r[key]) (m[r[key]] = m[r[key]] || []).push(i); }); return Object.values(m); };\nconst households = list => new Set(list.map(i => inGroup.has(i) ? 'g' + inGroup.get(i) : i)).size;\n\nrows.forEach((r, i) => {\n  const say = t => problems[i].push(t);\n  if (!r.name) say('name is missing');\n  else if (r.name.split(' ').length < 3) say('name has fewer than 3 parts');\n  if (r.phone_written && !goodPhone.test(r.phone)) say('phone number is not valid: ' + r.phone_written);\n  if (tidy.columns_found.age) {\n    if (r.age === null) say('age is missing');\n    else if (r.age < 0 || r.age > cfg.oldest_age) say('age ' + r.age + ' is not possible');\n  }\n  if (tidy.columns_found.sex && !r.sex) say('sex is missing');\n  if (tidy.columns_found.family && (r.family === null || r.family < 1 || r.family > cfg.biggest_family)) say('family size needs checking');\n});\nfor (const list of same('id')) if (households(list) > 1) list.forEach(i => problems[i].push('ID ' + rows[i].id + ' is used by ' + households(list) + ' people'));\nfor (const list of same('phone')) if (households(list) > 2) list.forEach(i => problems[i].push('phone shared by ' + households(list) + ' people'));\n\nconst count = test => rows.filter(test).length;\nconst adult = r => r.age !== null && r.age >= 18 && r.age <= cfg.oldest_age;\nconst child = r => r.age !== null && r.age >= 0 && r.age < 18;\nconst ready = rows.filter((r, i) => !inGroup.has(i) && !problems[i].length).length;\n\n// Many ages ending in 0 or 5 means that ages were guessed. About 20% is normal.\nconst ages = rows.map(r => r.age).filter(a => a >= 23 && a <= 62);\nconst rounded = ages.length >= 30 ? Math.round(100 * ages.filter(a => a % 5 === 0).length / ages.length) : null;\n\nreturn [{ json: {\n  problems,\n  totals: {\n    rows: rows.length, ready, groups: groups.length,\n    duplicate_rows: inGroup.size, problem_rows: problems.filter(p => p.length).length,\n    women: count(r => r.sex === 'F' && adult(r)), men: count(r => r.sex === 'M' && adult(r)),\n    girls: count(r => r.sex === 'F' && child(r)), boys: count(r => r.sex === 'M' && child(r)),\n    no_phone: count(r => !r.phone_written), rounded_ages: rounded,\n    score: rows.length ? Math.round(100 * ready / rows.length) : 0\n  }\n} }];"
+      }
+    },
+    {
+      "id": "222980e7-fde3-43a9-bcf6-096cb8f6e1d5",
+      "name": "Save the Totals Only",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2060,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "saqia_ghirbal_runs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "run_at": "={{ $now.toISO() }}",
+            "source": "={{ $('Normalize Incoming').first().json.source }}",
+            "rows_checked": "={{ $json.totals.rows }}",
+            "duplicate_groups": "={{ $json.totals.groups }}",
+            "duplicate_rows": "={{ $json.totals.duplicate_rows }}",
+            "issues": "={{ $json.totals.problem_rows }}",
+            "score": "={{ $json.totals.score }}"
+          },
+          "schema": [
+            {
+              "id": "run_at",
+              "displayName": "run_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rows_checked",
+              "displayName": "rows_checked",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duplicate_groups",
+              "displayName": "duplicate_groups",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duplicate_rows",
+              "displayName": "duplicate_rows",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "issues",
+              "displayName": "issues",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d8813f8c-9c7e-423a-bc2c-fc16c01de9bf",
+      "name": "Build the Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2280,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Config - Edit Me').first().json;\nconst tidy = $('Tidy the Columns').first().json;\nconst rows = tidy.rows;\nconst groups = $('Find the Duplicates').first().json.groups;\nconst { problems, totals: t } = $('Check the Quality').first().json;\nconst esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst sex = { F: 'Female', M: 'Male' };\nconst many = (n, one, more) => n + ' ' + (n === 1 ? one : more);\n\nconst line = r => '<tr><td>' + r.line + '</td><td>' + esc(r.id) + '</td><td class=\"name\" dir=\"auto\">' + esc(r.name) + '</td><td>' + esc(r.phone) + '</td><td>' + (r.age === null ? '' : r.age) + '</td><td>' + (sex[r.sex] || '') + '</td><td dir=\"auto\">' + esc(r.site) + '</td></tr>';\nconst head = '<tr><th>Line</th><th>ID</th><th>Name</th><th>Phone</th><th>Age</th><th>Sex</th><th>Place</th></tr>';\nconst card = g => '<article class=\"' + g.level.replace(' ', '-') + '\"><h3>' + g.level[0].toUpperCase() + g.level.slice(1) + '</h3><p>' + esc(g.why.join(', ')) + '</p><div class=\"scroll\"><table>' + head + g.rows.map(i => line(rows[i])).join('') + '</table></div></article>';\nconst fixes = problems.map((p, i) => p.length ? '<tr><td>' + rows[i].line + '</td><td class=\"name\" dir=\"auto\">' + esc(rows[i].name) + '</td><td>' + esc(p.join('; ')) + '</td></tr>' : '').filter(Boolean);\n\n// The full list goes back with four extra columns. Nothing is deleted; the last column waits for a person.\nconst groupOf = {};\ngroups.forEach((g, n) => g.rows.forEach(i => { groupOf[i] = [n + 1, g.level]; }));\nconst cell = v => '\"' + String(v === undefined || v === null ? '' : v).replace(/\"/g, '\"\"') + '\"';\nconst csv = '\\uFEFF' + [['line', 'id', 'name', 'phone', 'age', 'sex', 'place', 'family', 'same_person_group', 'match', 'to_fix', 'decision']]\n  .concat(rows.map((r, i) => [r.line, r.id, r.name, r.phone, r.age, r.sex, r.site, r.family, ...(groupOf[i] || ['', '']), problems[i].join('; '), '']))\n  .map(r => r.map(cell).join(',')).join('\\r\\n');\nconst link = 'data:text/csv;charset=utf-8;base64,' + Buffer.from(csv, 'utf8').toString('base64');\n\nconst css = ':root{--ink:#0b2a35;--wash:#e8eff0;--line:#d3dfe2;--mute:#48626b;--sun:#f4b41a;--brick:#c4391f;--nile:#0e6079}*{box-sizing:border-box;margin:0}body{font:16px/1.55 \"Readex Pro\",\"Segoe UI\",Tahoma,Arial,sans-serif;background:var(--wash);color:var(--ink)}header{background:var(--ink);color:#fff;padding:32px clamp(18px,5vw,64px) 48px;position:relative}header:after{content:\"\";position:absolute;left:0;right:0;bottom:0;height:16px;background:conic-gradient(from 135deg at top,var(--sun) 90deg,transparent 0) 0 0/32px 16px repeat-x}header p{color:#b9d3da;max-width:62ch}h1{font-size:clamp(26px,4.6vw,44px);line-height:1.18;font-weight:600;margin:6px 0 10px}.get{display:inline-block;margin-top:18px;background:var(--sun);color:var(--ink);font-weight:600;text-decoration:none;padding:11px 20px;border-radius:6px}.get:focus-visible{outline:3px solid #fff;outline-offset:2px}main{display:grid;gap:34px;padding:32px clamp(18px,5vw,64px) 64px;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr)}}h2{font-size:20px;margin-bottom:12px}article{background:#fff;border-radius:6px;padding:14px 16px 8px;margin-bottom:12px;border-inline-start:6px solid var(--sun)}article.almost-certain{border-color:var(--brick)}article.check{border-color:#9fb6bc}h3{font-size:16px}article p{color:var(--mute);font-size:14px;margin-bottom:6px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th{text-align:start;font-weight:500;color:var(--mute);font-size:13px}td,th{padding:7px 10px 7px 0;border-top:1px solid var(--line);white-space:nowrap}tr:first-child>*{border-top:0}article table{table-layout:fixed;min-width:590px}article th:nth-child(1){width:7%}article th:nth-child(2){width:10%}article th:nth-child(3){width:33%}article th:nth-child(4){width:19%}article th:nth-child(5){width:8%}article th:nth-child(6){width:10%}.name{font-weight:500}.fix{background:#fff;border-radius:6px;padding:8px 16px;margin-bottom:34px}.fix td{white-space:normal;vertical-align:top}dl{display:grid;grid-template-columns:1fr auto;background:#fff;border-radius:6px;padding:8px 16px}dt,dd{padding:7px 0;border-top:1px solid var(--line);font-size:15px}dt:first-of-type,dt:first-of-type+dd{border-top:0}dd{font-weight:600;text-align:end;font-variant-numeric:tabular-nums}.note{font-size:14px;color:var(--mute);margin-top:10px}';\n\nconst html = '<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Ghirbal list check</title><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&display=swap\"><style>' + css + '</style></head><body><header><p>Ghirbal · ' + esc(cfg.title) + '</p><h1>'\n  + (rows.length ? t.ready + ' of ' + rows.length + ' rows are ready to use' : 'No rows with a name were found') + '</h1><p>'\n  + (rows.length ? many(t.groups, 'person looks', 'people look') + ' listed more than once, and ' + many(t.problem_rows, 'row has', 'rows have') + ' something to fix. Nothing was deleted. No AI was used, so the names stayed on this server.' : 'Check that the first line of the file has headings such as Name or الاسم.')\n  + (tidy.not_checked ? ' The last ' + tidy.not_checked + ' rows were not checked, because the limit is ' + cfg.max_rows + '.' : '') + '</p>'\n  + (rows.length ? '<a class=\"get\" download=\"checked-list.csv\" href=\"' + link + '\">Download the checked list</a>' : '') + '</header>'\n  + (rows.length ? '<main><div><section><h2>Listed more than once</h2>' + (groups.slice(0, 60).map(card).join('') || '<p>No duplicates found.</p>') + (groups.length > 60 ? '<p class=\"note\">The other ' + (groups.length - 60) + ' groups are in the file.</p>' : '') + '</section></div><div>'\n  + (fixes.length ? '<section><h2>To fix</h2><div class=\"fix scroll\"><table>' + fixes.slice(0, 200).join('') + '</table></div></section>' : '')\n  + '<section><h2>Who is on the list</h2><dl><dt>Women</dt><dd>' + t.women + '</dd><dt>Men</dt><dd>' + t.men + '</dd><dt>Girls</dt><dd>' + t.girls + '</dd><dt>Boys</dt><dd>' + t.boys + '</dd><dt>Age or sex unknown</dt><dd>' + (rows.length - t.women - t.men - t.girls - t.boys) + '</dd><dt>No phone number</dt><dd>' + t.no_phone + '</dd></dl>'\n  + (t.rounded_ages > 35 ? '<p class=\"note\">' + t.rounded_ages + '% of adult ages end in 0 or 5. About 20% is normal, so some ages were probably guessed.</p>' : '') + '</section></div></main>' : '') + '</body></html>';\nreturn [{ json: { html } }];"
+      }
+    },
+    {
+      "id": "86fcc8a8-5c4d-4051-abc6-2bffdb2811fd",
+      "name": "Show the Report",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.6,
+      "position": [
+        2500,
+        0
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "={{ $json.html }}",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 5,
+        "resumeUnit": "minutes"
+      }
+    },
+    {
+      "id": "e2cd94fb-d042-45f0-9f44-82723fe63c54",
+      "name": "Start Here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -720
+      ],
+      "parameters": {
+        "content": "## Ghirbal, the sieve\nUpload a list of people. Ghirbal finds anyone who is on it twice, even if one clerk wrote the name in Arabic and another in English, and points out missing or impossible values.\n\n**Set it up**\n1. Make one data table: `saqia_ghirbal_runs` (columns are in the README). It stores totals only, never names.\n2. In **Config - Edit Me**, check the phone rule and the column headings your lists use.\n3. Open the form and send it empty to see the made-up example.\n\nExcel files work best. A CSV saved by an older Arabic Excel can lose its letters.\n\n**What the AI may not do:** anything. There is no AI here, so the names never leave your server.",
+        "height": 330,
+        "width": 620
+      }
+    }
+  ],
+  "connections": {
+    "Upload List": {
+      "main": [
+        [
+          {
+            "node": "Config - Edit Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config - Edit Me": {
+      "main": [
+        [
+          {
+            "node": "Normalize Incoming",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Incoming": {
+      "main": [
+        [
+          {
+            "node": "What Did They Send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What Did They Send?": {
+      "main": [
+        [
+          {
+            "node": "Read Excel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read CSV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Pasted Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Excel": {
+      "main": [
+        [
+          {
+            "node": "Tidy the Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tidy the Columns": {
+      "main": [
+        [
+          {
+            "node": "Find the Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CSV": {
+      "main": [
+        [
+          {
+            "node": "Tidy the Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Pasted Rows": {
+      "main": [
+        [
+          {
+            "node": "Tidy the Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Check the Quality",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the Quality": {
+      "main": [
+        [
+          {
+            "node": "Save the Totals Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the Totals Only": {
+      "main": [
+        [
+          {
+            "node": "Build the Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the Report": {
+      "main": [
+        [
+          {
+            "node": "Show the Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Africa/Juba",
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "nodeGroups": [
+    {
+      "id": "75d8a5ac-13c3-4896-8b86-4362ebb2fc39",
+      "name": "Read the list",
+      "description": "Accepts Excel, CSV or pasted rows and finds the right columns by their headings, in Arabic or English",
+      "nodeIds": [
+        "6743086d-be3b-4140-869d-68715c13c5d9",
+        "6805e24d-edd2-4b1f-bae8-f718c7bbcd4f",
+        "0b6d4669-fb8d-40ec-993f-c1878d766864",
+        "83cecdb6-fc4e-4d48-8b91-2f4fe8227b74",
+        "20d53da7-e9b7-4de8-afdd-f461e87e4755",
+        "a42cb62d-628b-4f53-97f9-73e722ab119e"
+      ]
+    },
+    {
+      "id": "af014032-6018-4740-8f9c-1571ee21b819",
+      "name": "Find duplicates and gaps",
+      "description": "Compares every pair of names across both alphabets, then checks phones, ages, IDs and missing cells",
+      "nodeIds": [
+        "77d14e07-7979-45d9-b506-e51604bbfdba",
+        "d623cc3d-b84f-4e91-a82a-e3e83b137832"
+      ]
+    },
+    {
+      "id": "cb505dda-d308-4168-b0a7-7da6de2e6c6d",
+      "name": "Report without deleting",
+      "description": "Keeps totals only, never names, and shows a report with a checked list to download",
+      "nodeIds": [
+        "222980e7-fde3-43a9-bcf6-096cb8f6e1d5",
+        "d8813f8c-9c7e-423a-bc2c-fc16c01de9bf",
+        "86fcc8a8-5c4d-4051-abc6-2bffdb2811fd"
+      ]
+    }
+  ],
+  "pinData": {},
+  "active": false
+}
